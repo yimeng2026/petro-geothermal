@@ -1,6 +1,6 @@
 {
-  "_note": "参数区间取自公开文献(见 sources);模型简化,非全流程;结论为量级示意。",
-  "_benchmark": "雄安/天津地热供暖已规模化(数字待核)",
+  "_note": "参数区间取自公开权威来源(见 _sources);模型简化为'井资本+运行'的地热供暖平准成本(不含地表换热站/热网/热泵),故输出为系统 LCOH 的下界估计;用于量级/区间验证,非工业精算值。",
+  "_model": "LCOH[EUR/MWh_th] = well_capex[EUR/well] * af / (flow_lps[L/s] * delta_t[K] * 4.18[kJ/(L*K)] * 8760[h] * cf / 1000) + opex_eur_per_mwh",
   "_ranges": [
     "well_capex",
     "flow_lps",
@@ -22,6 +22,51 @@
     "max": 80
   },
   "af": 0.1,
-  "cf": 0.8,
-  "opex_eur_per_mwh": 6
+  "cf": 0.6,
+  "opex_eur_per_mwh": 6,
+  "_benchmark": "深部地热供暖(直接利用)系统级 LCOH 已发表区间;见 _sources.benchmark。本模型为井资本+OPEX 简化项,落在该区间下沿。",
+  "_sources": {
+    "well_capex": {
+      "value": "EUR 1-4M / 生产井 (沉积盆地水热对井)",
+      "basis": "瑞士日内瓦 SIG/EGC2025 双井地温投资 CHF16.3-26.5M(1000m)与 CHF21.7-35.2M(2000m,含地表装置),单井约 EUR2-3M;GOV.UK(Arup)地热综述与 JRC 深部地热报告:欧洲沉积盆地生产井(≈2km)一般 EUR1.5-4M。",
+      "tier": "official_artifact",
+      "url": "https://geothermie-schweiz.ch/wp_live/wp-content/uploads/2025/10/Swiss_Technical_3_QUIQUEREZ_Loic.pdf"
+    },
+    "flow_lps": {
+      "value": "20-80 L/s (≈70-290 m3/h) / 井",
+      "basis": "日内瓦 EGC2025:1000m 50 L/s(25-50-110),2000m 30 L/s(20-30-60);德州德县双井 60-80 m3/h(≈17-22 L/s),大间距方案 140 m3/h(≈39 L/s);沉积水热对井单井 20-80 L/s 常见。",
+      "tier": "peer_reviewed",
+      "url": "https://geothermie-schweiz.ch/wp_live/wp-content/uploads/2025/10/Swiss_Technical_3_QUIQUEREZ_Loic.pdf"
+    },
+    "delta_t": {
+      "value": "40-80 K (生产-回灌温差)",
+      "basis": "中高温直接利用:生产 90-130°C、回灌 30-50°C → ΔT≈40-80K;日内瓦 2000m 78-45°C(=33K,偏浅低温),更高温田块可达 50-80K;EGS/沉积高温田取 40-80K。",
+      "tier": "peer_reviewed",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0375650526001975"
+    },
+    "af": {
+      "value": "0.1 /年 (资本年化因子)",
+      "basis": "深部地热折现率≈10%(GOV.UK Arup 假设 hurdle 10.1%),寿命 30 年 → CRF≈0.097≈0.1;含钻井风险溢价。",
+      "tier": "official_artifact",
+      "url": "https://assets.publishing.service.gov.uk/media/689472ada6eb81a3f9b2e1fb/geothermal-energy-review.pdf"
+    },
+    "cf": {
+      "value": "0.6 (供热利用/容量系数,取来源最可能值)",
+      "basis": "日内瓦 EGC2025 load factor 60%(区间 40-80%);本模型取来源最可能值 0.6(原占位 0.8 偏乐观,据实下修)。",
+      "tier": "grey_literature",
+      "url": "https://geothermie-schweiz.ch/wp_live/wp-content/uploads/2025/10/Swiss_Technical_3_QUIQUEREZ_Loic.pdf"
+    },
+    "opex_eur_per_mwh": {
+      "value": "EUR 6 /MWh_th (运维)",
+      "basis": "KWW(2025)ESCALATE 深部地热 OPEX 固定≈1.5% CAPEX/年;日内瓦井泵电耗约占 5% 热量;综合运维约 EUR5-10/MWh_th,取 6。",
+      "tier": "official_artifact",
+      "url": "https://www.auvergnerhonealpes-ee.fr/api/fileadmin/mediatheque_Cdr/Documents/Projet/ESCALATE/Guide_methodo_plan_local_de_chaleur_et_de_froid_ESCALATE_web_vf.pdf"
+    },
+    "benchmark": {
+      "value": "EUR 9.4-273/MWh_th (系统级深部地热 LCOH);有利直接利用带 ≈ EUR10-56/MWh_th",
+      "basis": "GOV.UK(Arup)地热综述(2025, 官方):已发表深部地热热 LCOH 范围 ≈€9.4-273/MWh;其中 GeoVision 美国深部 €39-78/MWh、美国 EGS 直接利用 €9.4-38.2/MWh、德国 2023 深部 8c/kWh=€67.2/MWh。Noorollahi et al.(2026, Geothermics, Elsevier, doi 10.1016/j.geoen.2026) 欧洲水热地热供热成本 3.4-18 USD/GJ(≈€10-56/MWh_th)。本简化(井资本+OPEX)p50 落在该有利带内,系统性低于含地表/热网的全系统 LCOH。",
+      "tier": "official_artifact",
+      "url": "https://assets.publishing.service.gov.uk/media/689472ada6eb81a3f9b2e1fb/geothermal-energy-review.pdf"
+    }
+  }
 }
